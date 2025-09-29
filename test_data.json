@@ -1,0 +1,18 @@
+{
+  "applicantName": "张三",
+  "department": "技术部",
+  "submissionDate": "2025-01-28",
+  "documentNumber": "",
+  "travelDestination": "北京",
+  "travelRegion": "华北",
+  "startDate": "2025-02-01",
+  "endDate": "2025-02-03",
+  "travelDays": "3",
+  "travelPurpose": "技术交流",
+  "caseName": "项目A技术对接",
+  "flightCost": "1200",
+  "trainCost": "0",
+  "accommodationCost": "900",
+  "dailyAllowance": "450",
+  "totalBudget": "2550"
+}

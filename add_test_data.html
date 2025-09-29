@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加测试数据 - 出差管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .test-page-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .alert {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .data-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                📋 出差管理系统
+            </a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="records.html" class="nav-link">申请记录</a>
+                </li>
+                <li class="nav-item">
+                    <a href="settlement_records.html" class="nav-link">清算记录</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="main-content">
+        <div class="test-page-content">
+            <h1>添加测试数据</h1>
+            
+            <button class="btn" onclick="addTestData()">添加测试数据</button>
+            <button class="btn" onclick="clearData()">清空所有数据</button>
+            <button class="btn" onclick="showCurrentData()">显示当前数据</button>
+            
+            <div id="message"></div>
+            <div id="dataDisplay"></div>
+        </div>
+    </div>
+
+    <script>
+        function addTestData() {
+            const testRecords = [
+                {
+                    id: 'TRIP-20250928-0001',
+                    applicantName: '张三',
+                    department: '技术部',
+                    submissionDate: '2025-01-28',
+                    fileNumber: 'TRIP-20250928-0001',
+                    documentNumber: 'TRIP-20250928-0001',
+                    applicationNumber: 'TRIP-20250928-0001',
+                    travelDestination: '北京',
+                    travelRegion: '华北',
+                    startDate: '2025-02-01',
+                    endDate: '2025-02-03',
+                    travelDays: 3,
+                    travelPurpose: '技术交流',
+                    caseName: '项目A技术对接',
+                    flightCost: 1200,
+                    trainCost: 0,
+                    accommodationCost: 900,
+                    dailyAllowance: 450,
+                    totalBudget: 2550,
+                    totalCost: 2550
+                },
+                {
+                    id: 'TRIP-20250928-0002',
+                    applicantName: '李四',
+                    department: '销售部',
+                    submissionDate: '2025-01-28',
+                    fileNumber: 'TRIP-20250928-0002',
+                    documentNumber: 'TRIP-20250928-0002',
+                    applicationNumber: 'TRIP-20250928-0002',
+                    travelDestination: '上海',
+                    travelRegion: '华东',
+                    startDate: '2025-02-05',
+                    endDate: '2025-02-07',
+                    travelDays: 3,
+                    travelPurpose: '客户拜访',
+                    caseName: '项目B商务洽谈',
+                    flightCost: 800,
+                    trainCost: 0,
+                    accommodationCost: 600,
+                    dailyAllowance: 300,
+                    totalBudget: 1700,
+                    totalCost: 1700
+                },
+                {
+                    id: 'TRIP-20250928-0003',
+                    applicantName: '王五',
+                    department: '技术部',
+                    submissionDate: '2025-01-28',
+                    fileNumber: 'TRIP-20250928-0001',
+                    documentNumber: 'TRIP-20250928-0001',
+                    applicationNumber: 'TRIP-20250928-0001',
+                    travelDestination: '北京',
+                    travelRegion: '华北',
+                    startDate: '2025-02-01',
+                    endDate: '2025-02-03',
+                    travelDays: 3,
+                    travelPurpose: '技术交流',
+                    caseName: '项目A技术对接',
+                    flightCost: 1200,
+                    trainCost: 0,
+                    accommodationCost: 900,
+                    dailyAllowance: 450,
+                    totalBudget: 2550,
+                    totalCost: 2550
+                }
+            ];
+
+            // 保存到localStorage
+            localStorage.setItem('travelRecords', JSON.stringify(testRecords));
+            
+            showMessage('测试数据添加成功！包含3条记录，其中2条具有相同的文件编号 TRIP-20250928-0001', 'success');
+            showCurrentData();
+        }
+
+        function clearData() {
+            localStorage.removeItem('travelRecords');
+            showMessage('所有数据已清空', 'success');
+            document.getElementById('dataDisplay').innerHTML = '';
+        }
+
+        function showCurrentData() {
+            const records = JSON.parse(localStorage.getItem('travelRecords') || '[]');
+            const dataDisplay = document.getElementById('dataDisplay');
+            
+            if (records.length === 0) {
+                dataDisplay.innerHTML = '暂无数据';
+            } else {
+                dataDisplay.innerHTML = JSON.stringify(records, null, 2);
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // 页面加载时显示当前数据
+        window.onload = function() {
+            showCurrentData();
+        };
+    </script>
+</body>
+</html>

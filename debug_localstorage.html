@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug LocalStorage</title>
+</head>
+<body>
+    <h2>LocalStorage Debug</h2>
+    <div id="output"></div>
+    
+    <script>
+        function debugLocalStorage() {
+            const output = document.getElementById('output');
+            
+            // 检查settlementRecords
+            const records = localStorage.getItem('settlementRecords');
+            if (records) {
+                try {
+                    const parsed = JSON.parse(records);
+                    output.innerHTML += `<h3>settlementRecords (${parsed.length} 条记录)</h3>`;
+                    output.innerHTML += `<pre>ID列表: ${parsed.map(r => r.id).join(', ')}</pre>`;
+                    
+                    if (parsed.length > 0) {
+                        output.innerHTML += `<h4>第一条记录详情:</h4>`;
+                        output.innerHTML += `<pre>${JSON.stringify(parsed[0], null, 2)}</pre>`;
+                    }
+                } catch (e) {
+                    output.innerHTML += `<p>解析settlementRecords失败: ${e.message}</p>`;
+                }
+            } else {
+                output.innerHTML += `<p>没有找到settlementRecords数据</p>`;
+            }
+            
+            // 检查travelRecords
+            const travelRecords = localStorage.getItem('travelRecords');
+            if (travelRecords) {
+                try {
+                    const parsed = JSON.parse(travelRecords);
+                    output.innerHTML += `<h3>travelRecords (${parsed.length} 条记录)</h3>`;
+                    output.innerHTML += `<pre>ID列表: ${parsed.map(r => r.id).join(', ')}</pre>`;
+                } catch (e) {
+                    output.innerHTML += `<p>解析travelRecords失败: ${e.message}</p>`;
+                }
+            } else {
+                output.innerHTML += `<p>没有找到travelRecords数据</p>`;
+            }
+        }
+        
+        // 页面加载完成后执行调试
+        document.addEventListener('DOMContentLoaded', debugLocalStorage);
+    </script>
+</body>
+</html>

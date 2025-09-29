@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>修复示例数据ID</title>
+</head>
+<body>
+    <h2>修复示例数据ID格式</h2>
+    <div id="output"></div>
+    
+    <script>
+        function fixSampleIds() {
+            const output = document.getElementById('output');
+            
+            // 获取当前的settlementRecords
+            const records = localStorage.getItem('settlementRecords');
+            if (!records) {
+                output.innerHTML = '<p>没有找到settlementRecords数据</p>';
+                return;
+            }
+            
+            try {
+                const parsed = JSON.parse(records);
+                output.innerHTML += `<p>找到 ${parsed.length} 条记录</p>`;
+                
+                // 检查并修复示例数据的ID格式
+                let fixedCount = 0;
+                const updatedRecords = parsed.map(record => {
+                    if (record.id === 'ST001' || record.id === 'ST002' || record.id === 'ST003') {
+                        // 这是示例数据，需要更新ID格式
+                        const newId = 'ST' + Date.now() + Math.floor(Math.random() * 1000);
+                        output.innerHTML += `<p>更新记录 ID: ${record.id} -> ${newId}</p>`;
+                        fixedCount++;
+                        return { ...record, id: newId };
+                    }
+                    return record;
+                });
+                
+                if (fixedCount > 0) {
+                    // 保存更新后的记录
+                    localStorage.setItem('settlementRecords', JSON.stringify(updatedRecords));
+                    output.innerHTML += `<p style="color: green;">成功修复 ${fixedCount} 条记录的ID格式</p>`;
+                    output.innerHTML += `<p>新的ID列表: ${updatedRecords.map(r => r.id).join(', ')}</p>`;
+                } else {
+                    output.innerHTML += '<p>没有需要修复的示例数据记录</p>';
+                }
+                
+            } catch (e) {
+                output.innerHTML = `<p style="color: red;">处理数据时出错: ${e.message}</p>`;
+            }
+        }
+        
+        // 页面加载完成后执行修复
+        document.addEventListener('DOMContentLoaded', fixSampleIds);
+    </script>
+</body>
+</html>

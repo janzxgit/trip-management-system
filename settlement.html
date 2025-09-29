@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清算申请 - 出差管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                📋 出差管理系统
+            </a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="records.html" class="nav-link">申请记录</a>
+                </li>
+                <li class="nav-item">
+                    <a href="settlement_records.html" class="nav-link">清算记录</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="main-content">
+        <div class="container">
+            <header class="page-header">
+                <h2>出差清算申请书</h2>
+                <p>填写出差清算相关信息</p>
+            </header>
+
+            <!-- 记录选择区域 -->
+            <div class="form-section" id="recordSelectionSection">
+                <h3>选择出差申请记录</h3>
+                <div class="alert alert-info">
+                    请选择一个或多个相同文件番号的出差申请记录进行清算
+                </div>
+                <div class="form-group">
+                    <label for="fileNumberFilter">文件编号筛选：</label>
+                    <select id="fileNumberFilter" name="fileNumberFilter">
+                        <option value="">请选择文件编号</option>
+                    </select>
+                </div>
+                <div class="record-list" id="recordList">
+                    <!-- 记录列表将通过JavaScript动态生成 -->
+                </div>
+                <button type="button" class="btn btn-primary" id="loadSelectedRecords">加载选中记录</button>
+            </div>
+
+            <!-- 清算申请表单 -->
+            <div class="form-section" id="settlementForm" style="display: none;">
+                <h3>基本信息</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="employeeName">申请人姓名：</label>
+                        <input type="text" id="employeeName" name="employeeName" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">部门：</label>
+                        <input type="text" id="department" name="department" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="fileNumber">申请编号：</label>
+                        <select id="fileNumber" name="fileNumber" required>
+                            <option value="">请选择申请编号</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="submissionDate">提交日期：</label>
+                        <input type="date" id="submissionDate" name="submissionDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">出差地区：</label>
+                        <input type="text" id="destination" name="destination" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">开始日期：</label>
+                        <input type="date" id="startDate" name="startDate" readonly>
+                    </div>
+                <div class="form-group">
+                    <label for="endDate">结束日期：</label>
+                    <input type="date" id="endDate" name="endDate" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="durationInDays">出差天数：</label>
+                    <input type="number" id="durationInDays" name="durationInDays" readonly>
+                </div>
+                <div class="form-group full-width">
+                    <label for="purpose">出差目的：</label>
+                    <textarea id="purpose" name="purpose" rows="3" readonly></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="status">清算状态：</label>
+                    <select id="status" name="status" required>
+                        <option value="draft">草稿</option>
+                        <option value="pending">待处理</option>
+                        <option value="completed">已完成</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 行程表 -->
+        <div class="form-section" id="itinerarySection" style="display: none;">
+            <div class="section-title">行程表</div>
+            <table class="itinerary-table" id="itineraryTable">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>路线</th>
+                        <th>交通工具</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="itineraryTableBody">
+                    <!-- 行程数据将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+            <button type="button" class="add-row-btn" id="addItineraryRow">添加行程</button>
+        </div>
+
+        <!-- 费用清算 -->
+        <div class="form-section" id="costSection" style="display: none;">
+            <div class="section-title">费用清算</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="flightTicket">机票费用：</label>
+                    <input type="number" id="flightTicket" name="flightTicket" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="trainOrCar">火车/汽车费用：</label>
+                    <input type="number" id="trainOrCar" name="trainOrCar" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="accommodationCost">住宿费：</label>
+                    <input type="number" id="accommodationCost" name="accommodationCost" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="dailyAllowance">日当：</label>
+                    <input type="number" id="dailyAllowance" name="dailyAllowance" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="advancePayment">预支金额：</label>
+                    <input type="number" id="advancePayment" name="advancePayment" step="0.01" min="0">
+                </div>
+            </div>
+            
+            <div class="cost-summary">
+                <div class="cost-row">
+                    <span>交通费小计：</span>
+                    <span id="transportationTotal">¥0.00</span>
+                </div>
+                <div class="cost-row">
+                    <span>住宿费：</span>
+                    <span id="accommodationTotal">¥0.00</span>
+                </div>
+                <div class="cost-row">
+                    <span>日当：</span>
+                    <span id="allowanceTotal">¥0.00</span>
+                </div>
+                <div class="cost-row total">
+                    <span>总报销金额：</span>
+                    <span id="totalReimbursement">¥0.00</span>
+                </div>
+                <div class="cost-row">
+                    <span>预支金额：</span>
+                    <span id="advanceTotal">¥0.00</span>
+                </div>
+                <div class="cost-row total">
+                    <span>应付金额：</span>
+                    <span id="amountDue">¥0.00</span>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-buttons">
+                <button type="button" class="btn btn-secondary" id="resetForm">重置表单</button>
+                <button type="button" class="btn btn-primary" id="saveSettlement">保存清算申请</button>
+                <button type="button" class="btn btn-success" id="exportExcel">导出Excel</button>
+                <button type="button" class="btn btn-primary" id="exportMarkdown">导出Markdown</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="settlement.js"></script>
+</body>
+</html>

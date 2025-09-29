@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出差管理系统 - 首页</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                📋 出差管理系统
+            </a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link active">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="records.html" class="nav-link">申请记录</a>
+                </li>
+                <li class="nav-item">
+                    <a href="settlement_records.html" class="nav-link">清算记录</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="main-content">
+        <div class="container">
+            <header>
+                <h1>出差管理系统</h1>
+                <p>统一管理出差申请、清算和记录查询</p>
+            </header>
+
+            <!-- 统计信息 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon">📝</div>
+                    <div class="stat-card-title">出差申请</div>
+                    <div class="stat-card-value" id="totalApplications">0</div>
+                    <div class="stat-card-subtitle">总申请数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon">✅</div>
+                    <div class="stat-card-title">已完成清算</div>
+                    <div class="stat-card-value" id="completedSettlements">0</div>
+                    <div class="stat-card-subtitle">已清算数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon">⏳</div>
+                    <div class="stat-card-title">待清算</div>
+                    <div class="stat-card-value" id="pendingSettlements">0</div>
+                    <div class="stat-card-subtitle">待处理数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon">💰</div>
+                    <div class="stat-card-title">总费用</div>
+                    <div class="stat-card-value" id="totalAmount">¥0</div>
+                    <div class="stat-card-subtitle">累计金额</div>
+                </div>
+            </div>
+
+            <!-- 全局搜索 -->
+            <div class="search-section">
+                <h2>🔍 全局搜索</h2>
+                <div class="search-form">
+                    <div class="search-group">
+                        <label for="searchKeyword">关键词</label>
+                        <input type="text" id="searchKeyword" placeholder="搜索申请人、目的地、文件编号等...">
+                    </div>
+                    <div class="search-group">
+                        <label for="searchType">搜索类型</label>
+                        <select id="searchType">
+                            <option value="all">全部</option>
+                            <option value="applications">申请记录</option>
+                            <option value="settlements">清算记录</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label for="searchDateFrom">开始日期</label>
+                        <input type="date" id="searchDateFrom">
+                    </div>
+                    <div class="search-group">
+                        <label for="searchDateTo">结束日期</label>
+                        <input type="date" id="searchDateTo">
+                    </div>
+                    <div class="search-group">
+                        <button type="button" class="btn btn-primary" onclick="performGlobalSearch()">搜索</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 搜索结果 -->
+            <div id="searchResults" class="search-results" style="display: none;">
+                <h3>搜索结果</h3>
+                <div id="searchResultsList"></div>
+            </div>
+
+            <!-- 快速操作 -->
+            <div class="quick-actions">
+                <h2>快速操作</h2>
+                <div class="action-grid">
+                    <a href="#" class="action-card" onclick="showApplicationForm(); return false;">
+                        <div class="action-icon">📝</div>
+                        <div class="action-title">新建申请</div>
+                        <div class="action-desc">创建新的出差申请表单</div>
+                    </a>
+                    <a href="settlement.html" class="action-card">
+                        <div class="action-icon">💰</div>
+                        <div class="action-title">出差清算</div>
+                        <div class="action-desc">提交出差费用清算</div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 出差申请表单 -->
+            <div id="applicationFormSection" style="display: none;">
+                <h2>📝 新建出差申请</h2>
+                <form id="travelForm" class="travel-form">
+                    <!-- 基础信息部分 -->
+                    <section class="form-section">
+                        <h3>基础信息</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="applicantName">申请人姓名 *</label>
+                                <input type="text" id="applicantName" name="applicantName" value="姜治祥" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="department">部门 *</label>
+                                <input type="text" id="department" name="department" value="営業部" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="submissionDate">提出日期 *</label>
+                                <input type="date" id="submissionDate" name="submissionDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="documentNumber">文件编号</label>
+                                <input type="text" id="documentNumber" name="documentNumber" placeholder="例：S20210615">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 出差行程信息 -->
+                    <section class="form-section">
+                        <h3>出差行程信息</h3>
+                        <div class="form-row-triple">
+                            <div class="form-group">
+                                <label for="travelRegion">出差地区 *</label>
+                                <input type="text" id="travelRegion" name="travelRegion" required placeholder="例：山東省">
+                            </div>
+                            <div class="form-group">
+                                <label for="startDate">开始日期 *</label>
+                                <input type="date" id="startDate" name="startDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">结束日期 *</label>
+                                <input type="date" id="endDate" name="endDate" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="travelDays">出差天数</label>
+                                <input type="number" id="travelDays" name="travelDays" step="0.5" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="caseName">案件名</label>
+                                <input type="text" id="caseName" name="caseName" placeholder="例：済南路翔販促会参加">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="purpose">出差目的・业务 *</label>
+                            <textarea id="purpose" name="purpose" required placeholder="例：住友と合同販促会開催"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="expectedOutcome">预期效果</label>
+                            <textarea id="expectedOutcome" name="expectedOutcome" placeholder="例：抱き合わせ販売展開"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- 预算经费 -->
+                    <section class="form-section">
+                        <h3>预算经费</h3>
+                        <div class="form-row-triple">
+                            <div class="form-group">
+                                <label for="airfare">机票费用</label>
+                                <input type="number" id="airfare" name="airfare" step="0.01" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="trainTicket">火车票费用</label>
+                                <input type="number" id="trainTicket" name="trainTicket" step="0.01" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="transportationCost">交通费合计</label>
+                                <input type="number" id="transportationCost" name="transportationCost" step="0.01" readonly>
+                            </div>
+                        </div>
+                        <div class="form-row-triple">
+                            <div class="form-group">
+                                <label for="accommodationFee">住宿费</label>
+                                <input type="number" id="accommodationFee" name="accommodationFee" step="0.01" min="0" placeholder="600.00" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="dailyAllowance">日当</label>
+                                <input type="number" id="dailyAllowance" name="dailyAllowance" step="0.01" min="0" placeholder="450.00" readonly>
+                            </div>
+                            <div class="form-group total-budget">
+                                <label for="totalBudget">预算合计</label>
+                                <input type="number" id="totalBudget" name="totalBudget" step="0.01" readonly>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 审批流程 -->
+                    <section class="form-section">
+                        <h3>审批流程</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="approvalFlow">审批流程 *</label>
+                                <input type="text" id="approvalFlow" name="approvalFlow" value="出差者→课长→部长→副总经理→总经理" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="submissionDeadline">提出时间要求</label>
+                                <input type="text" id="submissionDeadline" name="submissionDeadline" value="出差前2周">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportRequirement">出差报告提交规则</label>
+                            <textarea id="reportRequirement" name="reportRequirement" placeholder="请填写出差报告的提交要求"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- 审批层级 -->
+                    <section class="form-section">
+                        <h3>审批人员</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sectionChief">课长</label>
+                                <input type="text" id="sectionChief" name="sectionChief">
+                            </div>
+                            <div class="form-group">
+                                <label for="departmentHead">部长</label>
+                                <input type="text" id="departmentHead" name="departmentHead">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="viceGeneralManager">副总经理</label>
+                                <input type="text" id="viceGeneralManager" name="viceGeneralManager">
+                            </div>
+                            <div class="form-group">
+                                <label for="generalManager">总经理</label>
+                                <input type="text" id="generalManager" name="generalManager">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 状态设置 -->
+                    <section class="form-section">
+                        <h3>状态设置</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="status">申请状态 *</label>
+                                <select id="status" name="status" required>
+                                    <option value="pending">待审批</option>
+                                    <option value="approved">已批准</option>
+                                    <option value="rejected">已拒绝</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 操作按钮 -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="hideApplicationForm()">取消</button>
+                        <button type="button" id="previewBtn" class="btn btn-secondary">预览</button>
+                        <button type="button" id="saveApplicationBtn" class="btn btn-primary">保存申请</button>
+                        <button type="button" id="exportExcelBtn" class="btn btn-primary">导出Excel</button>
+                        <button type="button" id="exportMarkdownBtn" class="btn btn-primary">导出Markdown</button>
+                    </div>
+                </form>
+
+                <!-- 预览区域 -->
+                <div id="previewSection" class="preview-section" style="display: none;">
+                    <h3>申请书预览</h3>
+                    <div id="previewContent" class="preview-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 首页功能
+        function showApplicationForm() {
+            document.getElementById('applicationFormSection').style.display = 'block';
+            document.querySelector('.stats-grid').style.display = 'none';
+            document.querySelector('.search-section').style.display = 'none';
+            document.querySelector('.quick-actions').style.display = 'none';
+        }
+
+        // 检查是否是编辑模式
+        function checkEditMode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const editId = urlParams.get('edit');
+            
+            if (editId) {
+                // 如果是编辑模式，自动显示表单
+                showApplicationForm();
+            }
+        }
+
+        // 检查URL哈希并自动显示表单
+        function checkHash() {
+            const hash = window.location.hash;
+            if (hash === '#applicationFormSection') {
+                showApplicationForm();
+            }
+        }
+
+        // 页面加载时检查编辑模式和哈希
+        document.addEventListener('DOMContentLoaded', () => {
+            checkEditMode();
+            checkHash();
+        });
+
+        function hideApplicationForm() {
+            document.getElementById('applicationFormSection').style.display = 'none';
+            document.querySelector('.stats-grid').style.display = 'grid';
+            document.querySelector('.search-section').style.display = 'block';
+            document.querySelector('.quick-actions').style.display = 'block';
+        }
+
+        // 全局搜索功能
+        function performGlobalSearch() {
+            const keyword = document.getElementById('searchKeyword').value;
+            const searchType = document.getElementById('searchType').value;
+            const dateFrom = document.getElementById('searchDateFrom').value;
+            const dateTo = document.getElementById('searchDateTo').value;
+
+            if (!keyword.trim()) {
+                alert('请输入搜索关键词');
+                return;
+            }
+
+            // 搜索逻辑
+            const results = [];
+            
+            // 搜索申请记录
+            if (searchType === 'all' || searchType === 'applications') {
+                const applications = JSON.parse(localStorage.getItem('travelApplications') || '[]');
+                applications.forEach(app => {
+                    if (matchesSearch(app, keyword, dateFrom, dateTo)) {
+                        results.push({
+                            type: 'application',
+                            data: app,
+                            title: `申请记录 - ${app.applicantName}`,
+                            subtitle: `${app.travelRegion} | ${app.startDate} - ${app.endDate}`,
+                            link: `records.html?id=${app.id}`
+                        });
+                    }
+                });
+            }
+
+            // 搜索清算记录
+            if (searchType === 'all' || searchType === 'settlements') {
+                const settlements = JSON.parse(localStorage.getItem('settlementRecords') || '[]');
+                settlements.forEach(settlement => {
+                    if (matchesSearch(settlement, keyword, dateFrom, dateTo)) {
+                        results.push({
+                            type: 'settlement',
+                            data: settlement,
+                            title: `清算记录 - ${settlement.applicantName}`,
+                            subtitle: `${settlement.destination} | 总费用: ¥${settlement.totalAmount}`,
+                            link: `settlement_records.html?id=${settlement.id}`
+                        });
+                    }
+                });
+            }
+
+            displaySearchResults(results);
+        }
+
+        function matchesSearch(item, keyword, dateFrom, dateTo) {
+            const searchText = JSON.stringify(item).toLowerCase();
+            const keywordMatch = searchText.includes(keyword.toLowerCase());
+            
+            let dateMatch = true;
+            if (dateFrom || dateTo) {
+                const itemDate = item.submissionDate || item.startDate || item.date;
+                if (itemDate) {
+                    if (dateFrom && itemDate < dateFrom) dateMatch = false;
+                    if (dateTo && itemDate > dateTo) dateMatch = false;
+                }
+            }
+            
+            return keywordMatch && dateMatch;
+        }
+
+        function displaySearchResults(results) {
+            const resultsDiv = document.getElementById('searchResults');
+            const resultsList = document.getElementById('searchResultsList');
+            
+            if (results.length === 0) {
+                resultsList.innerHTML = '<p class="no-results">未找到匹配的记录</p>';
+            } else {
+                resultsList.innerHTML = results.map(result => `
+                    <div class="search-result-item">
+                        <div class="result-type">${result.type === 'application' ? '申请记录' : '清算记录'}</div>
+                        <h4><a href="${result.link}">${result.title}</a></h4>
+                        <p>${result.subtitle}</p>
+                    </div>
+                `).join('');
+            }
+            
+            resultsDiv.style.display = 'block';
+        }
+
+        // 加载统计数据
+        function loadStatistics() {
+            const applications = JSON.parse(localStorage.getItem('travelApplications') || '[]');
+            const settlements = JSON.parse(localStorage.getItem('settlementRecords') || '[]');
+            
+            // 安全地更新统计信息，检查元素是否存在
+            const totalApplicationsEl = document.getElementById('totalApplications');
+            const completedSettlementsEl = document.getElementById('completedSettlements');
+            const pendingSettlementsEl = document.getElementById('pendingSettlements');
+            const totalAmountEl = document.getElementById('totalAmount');
+            
+            if (totalApplicationsEl) totalApplicationsEl.textContent = applications.length;
+            if (completedSettlementsEl) completedSettlementsEl.textContent = settlements.length;
+            if (pendingSettlementsEl) pendingSettlementsEl.textContent = Math.max(0, applications.length - settlements.length);
+            
+            const totalAmount = settlements.reduce((sum, settlement) => sum + (parseFloat(settlement.totalAmount) || 0), 0);
+            if (totalAmountEl) totalAmountEl.textContent = `¥${totalAmount.toFixed(2)}`;
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+        });
+    </script>
+</body>
+</html>

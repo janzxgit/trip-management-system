@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试保存功能</title>
+    <script>
+        function testSave() {
+            console.log('=== 测试保存功能 ===');
+            
+            // 检查settlementManager是否存在
+            if (typeof settlementManager !== 'undefined') {
+                console.log('settlementManager存在:', settlementManager);
+                
+                // 检查saveSettlement方法是否存在
+                if (typeof settlementManager.saveSettlement === 'function') {
+                    console.log('saveSettlement方法存在');
+                    
+                    // 模拟点击保存按钮
+                    const saveButton = document.getElementById('saveSettlement');
+                    if (saveButton) {
+                        console.log('保存按钮存在，模拟点击');
+                        saveButton.click();
+                    } else {
+                        console.error('保存按钮不存在');
+                    }
+                } else {
+                    console.error('saveSettlement方法不存在');
+                }
+            } else {
+                console.error('settlementManager未定义');
+            }
+        }
+        
+        function checkButtonBinding() {
+            console.log('=== 检查按钮绑定 ===');
+            const saveButton = document.getElementById('saveSettlement');
+            if (saveButton) {
+                console.log('保存按钮元素:', saveButton);
+                console.log('保存按钮onclick:', saveButton.onclick);
+                console.log('保存按钮事件监听器数量:', saveButton.onclick ? '有onclick' : '无onclick');
+                
+                // 检查是否有事件监听器
+                const clickEvents = saveButton.onclick;
+                if (clickEvents) {
+                    console.log('保存按钮有onclick事件');
+                } else {
+                    console.warn('保存按钮没有onclick事件');
+                }
+            } else {
+                console.error('找不到保存按钮');
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1>测试保存功能</h1>
+    <button onclick="testSave()">测试保存功能</button>
+    <button onclick="checkButtonBinding()">检查按钮绑定</button>
+    
+    <script>
+        // 页面加载后自动检查
+        setTimeout(() => {
+            console.log('页面加载完成，开始检查...');
+            checkButtonBinding();
+        }, 1000);
+    </script>
+</body>
+</html>

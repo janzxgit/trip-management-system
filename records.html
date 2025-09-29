@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>申请记录 - 出差管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                📋 出差管理系统
+            </a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="records.html" class="nav-link active">申请记录</a>
+                </li>
+                <li class="nav-item">
+                    <a href="settlement_records.html" class="nav-link">清算记录</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="main-content">
+        <div class="container">
+            <header>
+                <h1>📋 申请记录</h1>
+                <p>查看和管理所有出差申请记录</p>
+            </header>
+            
+            <!-- 搜索和筛选 -->
+            <div class="search-section">
+                <div class="search-form">
+                    <div class="search-group">
+                        <label for="searchInput">搜索记录</label>
+                        <input type="text" id="searchInput" placeholder="搜索申请人、目的地、文件编号等..." class="search-input">
+                    </div>
+                    <div class="search-group">
+                        <label for="statusFilter">状态筛选</label>
+                        <select id="statusFilter">
+                            <option value="">全部状态</option>
+                            <option value="pending">待审批</option>
+                            <option value="approved">已批准</option>
+                            <option value="rejected">已拒绝</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label for="dateFilter">日期筛选</label>
+                        <input type="date" id="dateFilter">
+                    </div>
+                    <div class="search-group">
+                        <button type="button" id="searchBtn" class="btn btn-primary">搜索</button>
+                        <button type="button" id="resetBtn" class="btn btn-secondary">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">总记录数:</span>
+                    <span class="stat-value" id="totalRecords">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">待审批:</span>
+                    <span class="stat-value" id="pendingRecords">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">已批准:</span>
+                    <span class="stat-value" id="approvedRecords">0</span>
+                </div>
+            </div>
+
+            <!-- 记录表格 -->
+            <div class="table-container">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>文件编号</th>
+                            <th>申请人</th>
+                            <th>部门</th>
+                            <th>出差地区</th>
+                            <th>出差日期</th>
+                            <th>天数</th>
+                            <th>预算合计</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <!-- 记录将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 空状态 -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>暂无申请记录</h3>
+                <p>还没有任何出差申请记录</p>
+                <a href="index.html#applicationFormSection" class="btn btn-primary">创建新申请</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看详情模态框 -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>申请详情</h2>
+                <span class="close" id="closeViewModal">&times;</span>
+            </div>
+            <div id="viewModalContent">
+                <!-- 详情内容将在这里动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 确认删除模态框 -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>确认删除</h2>
+                <span class="close" id="closeDeleteModal">&times;</span>
+            </div>
+            <p>确定要删除这条出差申请记录吗？此操作不可撤销。</p>
+            <div class="form-actions">
+                <button id="confirmDeleteBtn" class="btn btn-danger">确认删除</button>
+                <button id="cancelDeleteBtn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="records.js?v=2"></script>
+</body>
+</html>

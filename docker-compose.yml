@@ -1,0 +1,38 @@
+# 出差管理系统 Docker Compose配置
+version: '3.8'
+
+services:
+  trip-management:
+    build: .
+    container_name: trip-management-app
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    environment:
+      - NGINX_HOST=localhost
+      - NGINX_PORT=80
+    volumes:
+      - ./data:/usr/share/nginx/html/data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # 可选：如果需要数据持久化，可以添加数据库服务
+  # trip-db:
+  #   image: postgres:15-alpine
+  #   container_name: trip-management-db
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: trip_management
+  #     POSTGRES_USER: trip_user
+  #     POSTGRES_PASSWORD: trip_password
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   postgres_data:

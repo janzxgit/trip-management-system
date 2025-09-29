@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建测试记录</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .result { margin: 20px 0; padding: 15px; background: #f8f9fa; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>创建测试记录</h1>
+    
+    <button onclick="createTestRecord()">创建测试出差记录</button>
+    <button onclick="checkRecords()">检查现有记录</button>
+    <button onclick="clearRecords()">清空所有记录</button>
+    
+    <div id="result" class="result"></div>
+
+    <script>
+        function createTestRecord() {
+            const testRecord = {
+                id: 'test_' + Date.now(),
+                applicantName: '张三',
+                department: '技术部',
+                documentNumber: 'S20241201',
+                travelRegion: '北京',
+                startDate: '2024-12-01',
+                endDate: '2024-12-03',
+                travelDays: 3,
+                totalBudget: '3000',
+                caseName: '项目调研',
+                purpose: '技术调研和客户拜访',
+                timestamp: Date.now(),
+                createdAt: new Date().toISOString()
+            };
+            
+            try {
+                const records = JSON.parse(localStorage.getItem('travelRecords') || '[]');
+                records.push(testRecord);
+                localStorage.setItem('travelRecords', JSON.stringify(records));
+                
+                document.getElementById('result').innerHTML = 
+                    `<h3>测试记录创建成功！</h3><pre>${JSON.stringify(testRecord, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('result').innerHTML = 
+                    `<h3 style="color: red;">创建失败：${error.message}</h3>`;
+            }
+        }
+        
+        function checkRecords() {
+            try {
+                const records = JSON.parse(localStorage.getItem('travelRecords') || '[]');
+                document.getElementById('result').innerHTML = 
+                    `<h3>现有记录 (${records.length}条)</h3><pre>${JSON.stringify(records, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('result').innerHTML = 
+                    `<h3 style="color: red;">检查失败：${error.message}</h3>`;
+            }
+        }
+        
+        function clearRecords() {
+            localStorage.removeItem('travelRecords');
+            localStorage.removeItem('settlementRecords');
+            document.getElementById('result').innerHTML = '<h3>所有记录已清空</h3>';
+        }
+    </script>
+</body>
+</html>

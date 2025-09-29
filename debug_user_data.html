@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试用户数据</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .data-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .comparison {
+            display: flex;
+            gap: 20px;
+        }
+        .comparison > div {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <h1>数据结构调试工具</h1>
+    
+    <div class="data-section">
+        <h2>操作</h2>
+        <button onclick="showUserData()">显示用户数据</button>
+        <button onclick="showTestData()">显示测试数据</button>
+        <button onclick="compareData()">对比数据结构</button>
+        <button onclick="clearStorage()">清空localStorage</button>
+    </div>
+
+    <div class="comparison">
+        <div class="data-section">
+            <h2>用户数据 (localStorage)</h2>
+            <pre id="userData">点击"显示用户数据"按钮查看</pre>
+        </div>
+        
+        <div class="data-section">
+            <h2>测试数据结构</h2>
+            <pre id="testData">{
+  "applicantName": "张三",
+  "department": "技术部", 
+  "submissionDate": "2025-01-28",
+  "documentNumber": "",
+  "travelDestination": "北京",
+  "travelRegion": "华北",
+  "startDate": "2025-02-01",
+  "endDate": "2025-02-03", 
+  "travelDays": "3",
+  "travelPurpose": "技术交流",
+  "caseName": "项目A技术对接",
+  "flightCost": "1200",
+  "trainCost": "0",
+  "accommodationCost": "900", 
+  "dailyAllowance": "450",
+  "totalBudget": "2550"
+}</pre>
+        </div>
+    </div>
+
+    <div class="data-section">
+        <h2>字段映射分析</h2>
+        <pre id="fieldMapping">点击"对比数据结构"按钮查看字段映射</pre>
+    </div>
+
+    <script>
+        function showUserData() {
+            const userData = localStorage.getItem('travelRecords');
+            const userDataElement = document.getElementById('userData');
+            
+            if (userData) {
+                try {
+                    const parsed = JSON.parse(userData);
+                    userDataElement.textContent = JSON.stringify(parsed, null, 2);
+                    console.log('用户数据:', parsed);
+                } catch (e) {
+                    userDataElement.textContent = '数据解析错误: ' + e.message;
+                }
+            } else {
+                userDataElement.textContent = 'localStorage中没有找到travelRecords数据';
+            }
+        }
+
+        function showTestData() {
+            // 测试数据已经在HTML中显示
+            console.log('测试数据结构已显示在右侧');
+        }
+
+        function compareData() {
+            const userData = localStorage.getItem('travelRecords');
+            const mappingElement = document.getElementById('fieldMapping');
+            
+            if (!userData) {
+                mappingElement.textContent = '没有用户数据可供对比';
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(userData);
+                let comparison = '字段映射分析:\n\n';
+                
+                // 测试数据字段
+                const testFields = [
+                    'applicantName', 'department', 'submissionDate', 'documentNumber',
+                    'travelDestination', 'travelRegion', 'startDate', 'endDate', 
+                    'travelDays', 'travelPurpose', 'caseName', 'flightCost',
+                    'trainCost', 'accommodationCost', 'dailyAllowance', 'totalBudget'
+                ];
+
+                // settlement.js中期望的字段
+                const expectedFields = [
+                    'employeeName', 'department', 'fileNumber', 'destination',
+                    'startDate', 'endDate', 'purpose'
+                ];
+
+                comparison += '测试数据字段:\n';
+                testFields.forEach(field => {
+                    comparison += `  - ${field}\n`;
+                });
+
+                comparison += '\nsettlement.js期望的字段:\n';
+                expectedFields.forEach(field => {
+                    comparison += `  - ${field}\n`;
+                });
+
+                if (Array.isArray(parsed)) {
+                    comparison += '\n用户数据字段 (第一条记录):\n';
+                    if (parsed.length > 0) {
+                        Object.keys(parsed[0]).forEach(field => {
+                            comparison += `  - ${field}\n`;
+                        });
+                    }
+                } else {
+                    comparison += '\n用户数据字段:\n';
+                    Object.keys(parsed).forEach(field => {
+                        comparison += `  - ${field}\n`;
+                    });
+                }
+
+                mappingElement.textContent = comparison;
+                console.log('字段对比完成');
+            } catch (e) {
+                mappingElement.textContent = '数据解析错误: ' + e.message;
+            }
+        }
+
+        function clearStorage() {
+            if (confirm('确定要清空localStorage吗？')) {
+                localStorage.clear();
+                alert('localStorage已清空');
+                showUserData();
+            }
+        }
+
+        // 页面加载时自动显示数据
+        window.onload = function() {
+            showUserData();
+        };
+    </script>
+</body>
+</html>

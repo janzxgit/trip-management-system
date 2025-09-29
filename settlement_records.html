@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清算记录 - 出差管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                📋 出差管理系统
+            </a>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="records.html" class="nav-link">申请记录</a>
+                </li>
+                <li class="nav-item">
+                    <a href="settlement_records.html" class="nav-link active">清算记录</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="main-content">
+        <div class="container">
+            <header>
+                <h1>清算记录</h1>
+                <p>查看和管理所有出差清算记录</p>
+            </header>
+            <!-- 搜索和筛选 -->
+            <div class="search-section">
+                <div class="search-form">
+                    <div class="search-group">
+                        <label for="searchKeyword">关键词搜索</label>
+                        <input type="text" id="searchKeyword" placeholder="搜索申请人、部门、目的地..." class="search-input">
+                    </div>
+                    <div class="search-group">
+                        <label for="statusFilter">状态筛选</label>
+                        <select id="statusFilter">
+                            <option value="">全部状态</option>
+                            <option value="completed">已完成</option>
+                            <option value="pending">待处理</option>
+                            <option value="draft">草稿</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label for="dateFrom">开始日期</label>
+                        <input type="date" id="dateFrom">
+                    </div>
+                    <div class="search-group">
+                        <label for="dateTo">结束日期</label>
+                        <input type="date" id="dateTo">
+                    </div>
+                    <div class="search-group">
+                        <button type="button" class="btn btn-primary" onclick="searchRecords()">搜索</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearSearch()">清除</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">总记录数:</span>
+                    <span class="stat-value" id="totalRecords">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">已完成:</span>
+                    <span class="stat-value" id="completedRecords">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">待处理:</span>
+                    <span class="stat-value" id="pendingRecords">0</span>
+                </div>
+            </div>
+
+            <!-- 记录表格 -->
+            <div class="table-container">
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>文件编号</th>
+                            <th>申请人</th>
+                            <th>部门</th>
+                            <th>出差地区</th>
+                            <th>提交日期</th>
+                            <th>清算金额</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <!-- 记录将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 空状态 -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>暂无清算记录</h3>
+                <p>还没有任何出差清算记录</p>
+                <a href="settlement.html" class="btn btn-primary">创建新清算</a>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button id="prevPage" onclick="changePage(-1)">上一页</button>
+                <span id="pageInfo">第 1 页，共 1 页</span>
+                <button id="nextPage" onclick="changePage(1)">下一页</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="settlement_records.js"></script>
+</body>
+</html>

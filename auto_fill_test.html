@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自动填充测试</title>
+</head>
+<body>
+    <h1>自动填充测试</h1>
+    <button onclick="clearAndFillForm()">清空并自动填充表单</button>
+    <button onclick="checkLocalStorage()">检查localStorage</button>
+    
+    <script>
+        function clearAndFillForm() {
+            // 清空localStorage
+            localStorage.clear();
+            console.log('localStorage已清空');
+            
+            // 打开申请页面
+            const newWindow = window.open('index.html', '_blank');
+            
+            // 等待页面加载后自动填充
+            setTimeout(() => {
+                try {
+                    const doc = newWindow.document;
+                    
+                    // 填充基本信息
+                    doc.getElementById('applicantName').value = '张三';
+                    doc.getElementById('department').value = '技术部';
+                    doc.getElementById('submissionDate').value = '2025-01-28';
+                    
+                    // 填充出差信息
+                    doc.getElementById('travelDestination').value = '北京';
+                    doc.getElementById('travelRegion').value = '华北';
+                    doc.getElementById('startDate').value = '2025-02-01';
+                    doc.getElementById('endDate').value = '2025-02-03';
+                    doc.getElementById('travelPurpose').value = '技术交流';
+                    doc.getElementById('caseName').value = '项目A技术对接';
+                    
+                    // 填充费用信息
+                    doc.getElementById('airfare').value = '1200';
+                    doc.getElementById('trainTicket').value = '0';
+                    
+                    // 触发计算
+                    newWindow.travelApp.calculateTravelDays();
+                    newWindow.travelApp.calculateCosts();
+                    newWindow.travelApp.generateDocumentNumber();
+                    
+                    console.log('表单已自动填充');
+                    
+                } catch (error) {
+                    console.error('自动填充失败:', error);
+                }
+            }, 2000);
+        }
+        
+        function checkLocalStorage() {
+            const records = JSON.parse(localStorage.getItem('travelRecords') || '[]');
+            console.log('=== localStorage检查 ===');
+            console.log('记录数量:', records.length);
+            if (records.length > 0) {
+                console.log('第一条记录:', records[0]);
+                console.log('文件编号字段:', {
+                    documentNumber: records[0].documentNumber,
+                    fileNumber: records[0].fileNumber
+                });
+                console.log('预算字段:', {
+                    totalBudget: records[0].totalBudget,
+                    airfare: records[0].airfare,
+                    trainTicket: records[0].trainTicket,
+                    accommodationFee: records[0].accommodationFee,
+                    dailyAllowance: records[0].dailyAllowance
+                });
+            }
+        }
+    </script>
+</body>
+</html>
