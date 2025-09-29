@@ -1,13 +1,18 @@
 # 🐳 出差管理系统 Docker 部署指南
 
-## 📦 已创建的Docker配置
+## 📦 项目内的 Docker 配置与脚本
 
-我已经为您创建了以下Docker配置文件：
+项目已经包含以下与部署相关的文件：
 
-1. **`Dockerfile`** - Docker镜像构建配置文件
-2. **`.dockerignore`** - 排除不需要打包的文件
-3. **`docker-compose.yml`** - Docker Compose一键部署配置
-4. **`build-docker.sh`** - 自动化构建脚本
+1. **`Dockerfile`** — 标准镜像构建配置（Nginx Alpine，根目录 `/usr/share/nginx/html`）
+2. **`Dockerfile.offline`** — 离线构建配置（Alpine+Nginx，根目录 `/var/www/html`，使用 `nginx.conf`）
+3. **`docker-compose.yml`** — Docker Compose 一键启动配置
+4. **`build-docker.sh`** — 标准构建脚本，支持镜像源参数 `aliyun`、`ustc`、`small`
+5. **`build-docker-offline.sh`** — 离线构建脚本（需本地已有 `alpine:3.18`）
+6. **`build-docker-vpn.sh`** — 在 VPN/直连环境优化构建的脚本
+7. **`setup-docker-mirror.sh`** — macOS Docker Desktop 镜像加速器配置脚本
+8. **`nginx.conf`** — 离线构建使用的 Nginx 配置文件
+9. **`docker-daemon.json`** — Docker 镜像加速配置（复制到 `~/.docker/daemon.json` 后重启 Docker Desktop 生效）
 
 ## 🚀 快速开始
 
@@ -83,6 +88,48 @@ docker-compose logs
 - 容器内部: 80端口 (HTTP)
 - 主机端口: 8080端口 (可自定义)
 
+## 🧰 构建脚本使用说明
+
+### 标准构建（支持镜像源选择）
+```bash
+# 默认：使用官方 Nginx Alpine
+./build-docker.sh
+
+# 指定版本标签
+./build-docker.sh v2.0.0
+
+# 指定镜像源（参数为位置参数，不是 --mirror 形式）
+./build-docker.sh latest aliyun   # 使用阿里云镜像源
+./build-docker.sh latest ustc     # 使用 USTC 镜像源
+./build-docker.sh latest small    # 使用更小的基础镜像（nginx:1.25-alpine）
+```
+
+### 离线构建（无需网络）
+```bash
+# 需提前确保本机已存在基础镜像 alpine:3.18
+docker pull alpine:3.18  # 如无法联网，请通过离线镜像导入
+
+./build-docker-offline.sh
+```
+
+离线镜像使用 `Dockerfile.offline`，Nginx 根目录为 `/var/www/html`，并使用仓库提供的 `nginx.conf`。
+
+### VPN/直连环境优化构建
+```bash
+# 在可直连环境（如启用 VPN）
+./build-docker-vpn.sh latest direct
+
+# 也可指定国内镜像源
+./build-docker-vpn.sh latest aliyun
+```
+
+### 配置国内镜像加速（macOS Docker Desktop）
+```bash
+./setup-docker-mirror.sh
+# 执行后会备份原配置，并将 docker-daemon.json 复制到 ~/.docker/daemon.json
+# 需要重启 Docker Desktop 使其生效
+```
+
 ## 🔧 常用命令
 
 ### 容器管理
@@ -152,18 +199,19 @@ docker build -t trip-management-system:dev .
 
 #### 生产环境
 ```bash
-docker build -t trip-management-system:prod . --build-arg NODE_ENV=production
+# 当前为纯前端静态站点，不区分后端运行环境；如需自定义变量，可通过构建时传入 ARG 并在镜像中使用
+docker build -t trip-management-system:prod .
 ```
 
 ## 🐛 故障排除
 
 ### Docker守护进程未运行
 ```bash
-# 启动Docker Desktop应用程序
+# macOS：启动 Docker Desktop 应用程序
 open -a Docker
 
-# 或者使用命令行启动
-sudo systemctl start docker
+# Linux（仅供参考，请按发行版实际方式启动）
+# sudo systemctl start docker
 ```
 
 ### 端口冲突
@@ -208,4 +256,4 @@ docker inspect --format='{{.State.Health.Status}}' trip-app
 
 ---
 
-💡 **提示**: 首次使用Docker时，请确保已安装并启动Docker Desktop应用程序。
+💡 **提示**: 首次使用 Docker 时，请确保已安装并启动 Docker Desktop 应用程序；如遇到拉取镜像缓慢，可先运行镜像加速配置脚本并重启 Docker Desktop。

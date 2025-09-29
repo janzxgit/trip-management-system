@@ -295,3 +295,66 @@ trip/
 ---
 
 **注意**：本系统为纯前端实现，所有数据保存在浏览器本地，请定期备份重要数据。
+
+---
+
+## 📦 部署与运行说明（Docker）
+
+为了更便捷地在不同环境中运行本系统，项目提供了完整的 Docker 化部署方案。你可以选择直接本地打开页面，或使用 Docker/Nginx 以更接近生产的方式运行。
+
+### 方式一：本地直接运行（零依赖）
+- 在文件管理器中双击打开 `index.html` 即可使用；其他页面如 `records.html`、`settlement.html`、`settlement_records.html` 也可直接打开。
+
+### 方式二：Docker 构建并运行（推荐）
+1. 构建镜像（默认使用官方 Nginx Alpine 基础镜像）
+   - 使用脚本：`./build-docker.sh` 或 `./build-docker.sh v2.0.0`
+   - 手动构建：`docker build -t trip-management-system:latest .`
+2. 运行容器：`docker run -d -p 8080:80 --name trip-app trip-management-system:latest`
+3. 访问地址：
+   - 主页面：`http://localhost:8080`
+   - 申请管理：`http://localhost:8080/records.html`
+   - 清算申请：`http://localhost:8080/settlement.html`
+   - 清算记录：`http://localhost:8080/settlement_records.html`
+
+### 方式三：Docker Compose 一键启动
+```bash
+docker-compose up -d
+# 停止
+docker-compose down
+```
+
+### 方式四：离线/弱网环境构建
+- 离线构建脚本：`./build-docker-offline.sh`
+  - 需提前存在基础镜像 `alpine:3.18`（脚本会检查）
+  - 使用 `Dockerfile.offline`，Nginx 配置由 `nginx.conf` 提供，静态根路径为 `/var/www/html`
+- VPN/直连环境优化构建：`./build-docker-vpn.sh [TAG] [direct|aliyun|ustc]`
+- 国内镜像加速器配置：`./setup-docker-mirror.sh`（会把 `docker-daemon.json` 复制到 `~/.docker/daemon.json`，执行后需重启 Docker Desktop）
+
+更多细节请参考 <mcfile name="DEPLOYMENT.md" path="/Users/jiangzhixiang/Documents/trip/DEPLOYMENT.md"></mcfile>。
+
+## 📚 项目结构补充（部署相关）
+
+```
+├── Dockerfile                # 标准构建（Nginx Alpine，根目录 /usr/share/nginx/html）
+├── Dockerfile.offline        # 离线构建（Alpine+Nginx，根目录 /var/www/html）
+├── docker-compose.yml        # Compose 一键编排
+├── nginx.conf                # 离线镜像使用的 Nginx 配置
+├── docker-daemon.json        # Docker 国内镜像加速配置（macOS Docker Desktop）
+├── build-docker.sh           # 标准构建脚本，支持镜像源参数：aliyun/ustc/small
+├── build-docker-offline.sh   # 离线构建脚本，需本地已有 alpine:3.18
+├── build-docker-vpn.sh       # VPN/直连环境优化构建脚本
+├── setup-docker-mirror.sh    # 配置镜像加速器脚本（会备份原 daemon.json）
+```
+
+## 🔧 常用 Docker 命令
+
+- 查看镜像：`docker images`
+- 查看容器：`docker ps`
+- 查看日志：`docker logs trip-app`
+- 重启容器：`docker restart trip-app`
+- 修改端口：编辑 `docker-compose.yml` 中的 `ports: - "<HOST>:80"`
+
+## 🔗 仓库与反馈
+
+- GitHub 仓库：<mcurl name="trip-management-system" url="https://github.com/janzxgit/trip-management-system"></mcurl>
+- 如需新增功能或优化，请在仓库中提交 Issue 或 Pull Request。
